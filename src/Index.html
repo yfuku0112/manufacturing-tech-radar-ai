@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base target="_top">
+
+  <style>
+    /* 共通設定 / Common styles */
+    :root {
+      --primary: #0d47a1;
+      --primary-light: #1976d2;
+      --background: #f4f7fb;
+      --surface: #ffffff;
+      --text: #263238;
+      --muted: #607d8b;
+      --border: #dce5ee;
+      --danger: #c62828;
+      --warning: #ef6c00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        "Yu Gothic", sans-serif;
+    }
+
+    /* ヘッダー / Header */
+    .header {
+      padding: 28px 24px;
+      background: linear-gradient(135deg, #0d47a1, #1976d2);
+      color: #ffffff;
+    }
+
+    .header-inner,
+    .main {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.9;
+    }
+
+    .main {
+      padding: 24px;
+    }
+
+    /* 集計カード / Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(13, 71, 161, 0.06);
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-value {
+      margin-top: 6px;
+      color: var(--primary);
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .summary-value.date {
+      font-size: 18px;
+    }
+
+    /* 検索・絞り込み / Search and filters */
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(260px, 1fr) 200px 180px;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #b0bec5;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary-light);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+    }
+
+    .result-info {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 記事カード / Article cards */
+    .article-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .article-card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid #90a4ae;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(38, 50, 56, 0.05);
+    }
+
+    .article-card.level-5 {
+      border-left-color: var(--danger);
+    }
+
+    .article-card.level-4 {
+      border-left-color: var(--warning);
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e3f2fd;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .badge.importance-5 {
+      background: #ffebee;
+      color: var(--danger);
+    }
+
+    .badge.importance-4 {
+      background: #fff3e0;
+      color: var(--warning);
+    }
+
+    .meta-text {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .article-title {
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.5;
+    }
+
+    .article-summary {
+      margin: 0 0 14px;
+      line-height: 1.75;
+    }
+
+    .reason {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f5f8fb;
+      color: #455a64;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .reason strong {
+      color: var(--primary);
+    }
+
+    .article-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .keywords {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .article-link {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .article-link:hover {
+      background: var(--primary);
+    }
+
+    /* 読み込み・エラー・0件表示 / Status messages */
+    .status {
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .error {
+      color: var(--danger);
+    }
+
+    @media (max-width: 760px) {
+      .header h1 {
+        font-size: 23px;
+      }
+
+      .main {
+        padding: 16px;
+      }
+
+      .summary-grid,
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .article-card {
+        padding: 16px;
+      }
+
+      .article-title {
+        font-size: 17px;
+      }
+
+      .article-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .article-link {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1>製造業テックレーダーAI</h1>
+      <p>公開情報を収集し、Geminiが要約・分類・重要度判定します</p>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="summary-grid" aria-label="集計情報">
+      <div class="summary-card">
+        <div class="summary-label">収集記事数</div>
+        <div id="totalCount" class="summary-value">--</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">重要度4以上</div>
+        <div id="highPriorityCount" class="summary-value">--</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-label">最終表示更新</div>
+        <div id="generatedAt" class="summary-value date">--</div>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="記事の絞り込み">
+      <div class="field">
+        <label for="searchInput">キーワード検索</label>
+        <input id="searchInput" type="search"
+          placeholder="タイトル・要約・キーワードから検索">
+      </div>
+      <div class="field">
+        <label for="categoryFilter">カテゴリ</label>
+        <select id="categoryFilter">
+          <option value="">すべて</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="importanceFilter">最低重要度</label>
+        <select id="importanceFilter">
+          <option value="1">1以上（すべて）</option>
+          <option value="2">2以上</option>
+          <option value="3">3以上</option>
+          <option value="4" selected>4以上</option>
+          <option value="5">5のみ</option>
+        </select>
+      </div>
+    </section>
+
+    <p id="resultInfo" class="result-info"></p>
+    <section id="articleList" class="article-list">
+      <div class="status">記事データを読み込んでいます……</div>
+    </section>
+  </main>
+
+  <script>
+    // 画面内で使用する記事データを保持する。
+    // Stores article data used by the interface.
+    let allArticles = [];
+
+    const articleList = document.getElementById('articleList');
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const importanceFilter = document.getElementById('importanceFilter');
+    const resultInfo = document.getElementById('resultInfo');
+
+    // 入力内容が変わるたびに表示を絞り込む。
+    // Refilters the list whenever a filter value changes.
+    searchInput.addEventListener('input', renderFilteredArticles);
+    categoryFilter.addEventListener('change', renderFilteredArticles);
+    importanceFilter.addEventListener('change', renderFilteredArticles);
+
+    /** Apps Scriptからダッシュボード用データを取得する。 */
+    function loadDashboard() {
+      google.script.run
+        .withSuccessHandler(initializeDashboard)
+        .withFailureHandler(showLoadError)
+        .getDashboardData();
+    }
+
+    /** 取得データを画面へ反映する。 */
+    function initializeDashboard(data) {
+      allArticles = Array.isArray(data.articles) ? data.articles : [];
+
+      document.getElementById('totalCount').textContent = data.totalCount;
+      document.getElementById('highPriorityCount').textContent =
+        data.highPriorityCount;
+      document.getElementById('generatedAt').textContent = data.generatedAt;
+
+      (data.categories || []).forEach(function(category) {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+      });
+
+      renderFilteredArticles();
+    }
+
+    /** 現在の検索条件に合う記事だけを表示する。 */
+    function renderFilteredArticles() {
+      const query = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      const minimumImportance = Number(importanceFilter.value);
+
+      const filtered = allArticles.filter(function(article) {
+        const searchableText = [
+          article.title,
+          article.summary,
+          article.reason,
+          article.keywords,
+          article.source
+        ].join(' ').toLowerCase();
+
+        return (!query || searchableText.includes(query)) &&
+          (!category || article.category === category) &&
+          article.importance >= minimumImportance;
+      });
+
+      resultInfo.textContent = filtered.length + '件を表示しています';
+      articleList.replaceChildren();
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'status';
+        empty.textContent = '条件に一致する記事はありません。';
+        articleList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(function(article) {
+        articleList.appendChild(createArticleCard(article));
+      });
+    }
+
+    /** 1件分の記事カードを安全に組み立てる。 */
+    function createArticleCard(article) {
+      const card = document.createElement('article');
+      card.className = 'article-card level-' + article.importance;
+
+      const meta = document.createElement('div');
+      meta.className = 'article-meta';
+      meta.appendChild(createBadge(
+        '重要度 ' + article.importance,
+        'importance-' + article.importance
+      ));
+      meta.appendChild(createBadge(article.category, ''));
+      meta.appendChild(createTextElement(
+        'span',
+        article.publishedAt || '公開日不明',
+        'meta-text'
+      ));
+      meta.appendChild(createTextElement(
+        'span',
+        article.source,
+        'meta-text'
+      ));
+
+      const title = createTextElement('h2', article.title, 'article-title');
+      const summary = createTextElement(
+        'p',
+        article.summary || '要約はありません。',
+        'article-summary'
+      );
+
+      const reason = document.createElement('div');
+      reason.className = 'reason';
+      const reasonLabel = document.createElement('strong');
+      reasonLabel.textContent = '注目理由：';
+      reason.appendChild(reasonLabel);
+      reason.appendChild(document.createTextNode(
+        article.reason || '記載なし'
+      ));
+
+      const footer = document.createElement('div');
+      footer.className = 'article-footer';
+      footer.appendChild(createTextElement(
+        'div',
+        '関連キーワード：' + (article.keywords || 'なし'),
+        'keywords'
+      ));
+
+      if (isSafeHttpUrl(article.url)) {
+        const link = document.createElement('a');
+        link.className = 'article-link';
+        link.href = article.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = '元記事を開く';
+        footer.appendChild(link);
+      }
+
+      card.append(meta, title, summary, reason, footer);
+      return card;
+    }
+
+    /** バッジ要素を作る。 */
+    function createBadge(text, additionalClass) {
+      return createTextElement(
+        'span',
+        text,
+        'badge' + (additionalClass ? ' ' + additionalClass : '')
+      );
+    }
+
+    /** textContentを使って安全なテキスト要素を作る。 */
+    function createTextElement(tagName, text, className) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = text || '';
+      return element;
+    }
+
+    /** HTTPまたはHTTPSのURLだけをリンクとして許可する。 */
+    function isSafeHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'http:' || url.protocol === 'https:';
+      } catch (error) {
+        return false;
+      }
+    }
+
+    /** データ取得に失敗した場合のメッセージを表示する。 */
+    function showLoadError(error) {
+      articleList.innerHTML = '';
+      const message = document.createElement('div');
+      message.className = 'status error';
+      message.textContent =
+        'データの読み込みに失敗しました。' +
+        (error && error.message ? '\n' + error.message : '');
+      articleList.appendChild(message);
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
