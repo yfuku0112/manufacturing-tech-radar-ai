@@ -10,6 +10,10 @@ Google Apps Script、Google Sheets、公開RSS、Gemini APIを利用した、製
 
 > デモでは公開RSSから取得した情報を使用しています。表示内容は取得元の記事およびAI分析結果に基づきます。
 
+## Screenshot
+
+![Manufacturing Tech Radar AI dashboard](docs/dashboard.png)
+
 ## Features
 
 - 複数の公開RSSから記事を収集
