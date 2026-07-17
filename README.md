@@ -12,7 +12,7 @@ Google Apps Script、Google Sheets、公開RSS、Gemini APIを利用した、製
 
 ## Screenshot
 
-![Manufacturing Tech Radar AI dashboard](docs/dashboard.png)
+![Manufacturing Tech Radar AI dashboard](dashboard.png)
 
 ## Features
 
